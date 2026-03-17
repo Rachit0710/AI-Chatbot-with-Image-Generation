@@ -1,0 +1,603 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>AI Chatbot</title>
+
+    <!-- jQuery -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+
+    <!-- Markdown Parser -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <!-- Font Awesome (optional) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <style>
+        :root {
+            --primary: #4a90e2;
+            --secondary: #f5f7fa;
+            --user-msg: #90e0ef;
+            --bot-msg: #e3e8f0;
+            --bg-glass: rgba(255, 255, 255, 0.6);
+            --border: rgba(0, 0, 0, 0.1);
+            --text-color: #000;
+            --input-bg: #fff;
+            --bubble-shadow: none;
+            --send-color: white;
+        }
+
+        body.dark {
+            --primary: #00ffff;
+            --secondary: #1e1e2f;
+            --user-msg: #00ffff;
+            --bot-msg: #2e2e3e;
+            --bg-glass: rgba(30, 30, 50, 0.7);
+            --border: rgba(255, 255, 255, 0.1);
+            --text-color: #fff;
+            --input-bg: #1e1e2f;
+            --bubble-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+            --send-color: black;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-color);
+        }
+
+        body {
+            background: linear-gradient(135deg, #c3cfe2, #f5f7fa);
+            transition: background 0.4s ease;
+        }
+
+            body.dark {
+                background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            }
+
+
+        .msger {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            min-width: 660px;
+            max-width: 760px;
+            height: 90vh;
+            background: var(--bg-glass);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .msger-header {
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.3);
+            font-weight: 600;
+            font-size: 18px;
+            color: var(--primary);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tab-bar {
+            display: flex;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.2);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 14px;
+            text-align: center;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--primary);
+            transition: all 0.25s;
+        }
+
+            .tab-btn:hover {
+                background: rgba(0, 0, 0, 0.05);
+            }
+
+            .tab-btn.active {
+                background: var(--primary);
+                color: #fff;
+            }
+
+        .msger-chat {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .chat-content {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+            .chat-content.active {
+                display: flex;
+            }
+
+        .msg {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+        }
+
+        .msg-img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-size: cover;
+        }
+
+        .msg-bubble {
+            max-width: 65%;
+            padding: 15px;
+            border-radius: 18px;
+            position: relative;
+            font-size: 14.5px;
+            line-height: 1.5;
+            word-wrap: break-word;
+            box-shadow: var(--bubble-shadow);
+        }
+
+        .left-msg .msg-bubble {
+            background: var(--bot-msg);
+            color: var(--text-color);
+            border-bottom-left-radius: 4px;
+        }
+
+        .right-msg {
+            flex-direction: row-reverse;
+        }
+
+            .right-msg .msg-bubble {
+                background: var(--user-msg);
+                color: #000;
+                border-bottom-right-radius: 4px;
+            }
+
+        .msg-info {
+            margin-bottom: 8px;
+            font-size: 12px;
+            color: #888;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .input-section {
+            display: none;
+            padding: 16px;
+            border-top: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(12px);
+        }
+
+            .input-section.active {
+                display: flex;
+            }
+
+        .msger-input {
+            flex: 1;
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: none;
+            outline: none;
+            font-size: 15px;
+            background: var(--input-bg);
+            color: var(--text-color);
+        }
+
+        .msger-send-btn {
+            margin-left: 10px;
+            background: var(--primary);
+            color: var(--send-color);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .msg-text {
+            overflow-x: auto;
+            max-width: 100%;
+        }
+
+            .msg-text table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+
+
+            .msg-text th,
+            .msg-text td {
+                border: 1px solid var(--border);
+                padding: 8px;
+                text-align: left;
+                word-break: break-word;
+            }
+
+            .msg-text th {
+                background-color: var(--bot-msg);
+                font-weight: bold;
+            }
+
+
+        .theme-toggle {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+
+            .theme-toggle input {
+                opacity: 0;
+                width: 0;
+                height: 0;
+            }
+
+        .slider {
+            background-color: #ccc;
+            position: absolute;
+            cursor: pointer;
+            border-radius: 30px;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            transition: background-color 0.4s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 6px;
+            font-size: 16px;
+        }
+
+            .slider .icon {
+                pointer-events: none;
+                transition: opacity 0.3s ease;
+            }
+
+            .slider .sun {
+                opacity: 1;
+            }
+
+            .slider .moon {
+                opacity: 0;
+            }
+
+        .theme-toggle input:checked + .slider {
+            background-color: var(--primary);
+        }
+
+            .theme-toggle input:checked + .slider .sun {
+                opacity: 0;
+            }
+
+            .theme-toggle input:checked + .slider .moon {
+                opacity: 1;
+            }
+
+        .msg-text img {
+            max-width: 100%;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+    </style>
+</head>
+
+<body>
+    <section class="msger">
+        <header class="msger-header">
+            <div class="msger-header-title"><i class="fas fa-comment-alt"></i> AI ChatBot</div>
+            <div class="msger-header-options">
+                <label class="theme-toggle">
+                    <input type="checkbox" id="themeToggle">
+                    <span class="slider">
+                        <span class="icon sun">☀️</span>
+                        <span class="icon moon">🌙</span>
+                    </span>
+                </label>
+            </div>
+        </header>
+
+        <!-- Tabs -->
+        <div class="tab-bar">
+            <button class="tab-btn active" data-tab="chat">💬 Chat</button>
+            <button class="tab-btn" data-tab="image">🖼️ Image Gen</button>
+        </div>
+
+        <!-- Chat Areas -->
+        <main class="msger-chat">
+            <div id="chatContent" class="chat-content active"></div>
+            <div id="imageContent" class="chat-content"></div>
+        </main>
+
+        <!-- Chat Input -->
+        <form class="input-section chat-input active" onsubmit="return false;">
+            <input id="messageInput" type="text" class="msger-input" placeholder="Enter your message..." />
+            <button id="sendButton" class="msger-send-btn">Send</button>
+        </form>
+
+        <!-- Image Prompt Input -->
+        <form class="input-section image-input" onsubmit="return false;">
+            <input id="imagePromptInput" type="text" class="msger-input" placeholder="Describe the image you want..." />
+            <button id="generateImageButton" class="msger-send-btn">Generate</button>
+        </form>
+    </section>
+
+    <div id="imageModal" style="
+          display:none;
+          position: fixed;
+          top: 0; left: 0; width: 100vw; height: 100vh;
+          background: rgba(0,0,0,0.8);
+          justify-content: center;
+          align-items: center;
+          z-index: 1000;
+        ">
+        <img id="modalImage" style="max-width: 90vw; max-height: 90vh; border-radius: 10px;" />
+    </div>
+
+    <script>
+        // Separate data for each tab
+        let chatHistory = [];
+        let imageHistory = [];
+        let currentTab = 'chat';
+
+        const imgBOT = "/images/bot.png";
+        const imgPerson = "/images/user.jpg";
+        const nameBOT = "assistant";
+        const namePerson = "user";
+
+        function addChatMessage(name, img, side, htmlContent, tab = 'chat') {
+          const msgHTML = `
+            <div class="msg ${side}-msg">
+              <div class="msg-img" style="background-image: url(${img})"></div>
+              <div class="msg-bubble">
+                <div class="msg-info">
+                  <div class="msg-info-name">${name}</div>
+                  <div class="msg-info-time">${formatDate(new Date())}</div>
+                </div>
+                <div class="msg-text">${htmlContent}</div>
+              </div>
+            </div>
+          `;
+
+          // Add to the appropriate content area
+          const contentArea = tab === 'chat' ? '#chatContent' : '#imageContent';
+          $(contentArea).append($(msgHTML));
+
+          // Scroll to bottom of the active content area
+          if (tab === currentTab) {
+            $(".msger-chat").scrollTop($(".msger-chat")[0].scrollHeight);
+          }
+        }
+
+        function formatDate(date) {
+          const h = "0" + date.getHours();
+          const m = "0" + date.getMinutes();
+          return `${h.slice(-2)}:${m.slice(-2)}`;
+        }
+
+        function switchTab(tabName) {
+          currentTab = tabName;
+
+          // Hide all content areas
+          $('.chat-content').removeClass('active');
+
+          // Show selected content area
+          if (tabName === 'chat') {
+            $('#chatContent').addClass('active');
+          } else {
+            $('#imageContent').addClass('active');
+          }
+
+          // Scroll to bottom of newly active content
+          setTimeout(() => {
+            $(".msger-chat").scrollTop($(".msger-chat")[0].scrollHeight);
+          }, 50);
+        }
+
+        $(function () {
+          // Initialize with welcome messages for each tab
+          addChatMessage(nameBOT, imgBOT, "left", marked.parse("Hey! How may I help you with your questions?"), 'chat');
+          addChatMessage(nameBOT, imgBOT, "left", marked.parse("Welcome to Image Generation! Describe what you'd like to create."), 'image');
+
+          $('#sendButton').click(function () {
+            const message = $('#messageInput').val();
+            if (!message.trim()) return;
+
+            addChatMessage(namePerson, imgPerson, "right", marked.parse(message), 'chat');
+            chatHistory.push({ role: namePerson, content: message });
+
+            // Keep chat history manageable
+            if (chatHistory.length > 30) {
+              chatHistory = chatHistory.slice(-10);
+            }
+
+            $('#messageInput').val('');
+
+            $.ajax({
+              url: '/api/AskChatGPT',
+              type: 'POST',
+              data: JSON.stringify(chatHistory),
+              contentType: 'application/json',
+              success: function (response) {
+                const html = marked.parse(response.data);
+                addChatMessage(nameBOT, imgBOT, "left", html, 'chat');
+                chatHistory.push({ role: nameBOT, content: response.data });
+              },
+              error: function () {
+                addChatMessage(nameBOT, imgBOT, "left", "❌ Failed to get response from chat service.", 'chat');
+              }
+            });
+          });
+
+          $('#generateImageButton').click(function () {
+            const prompt = $('#imagePromptInput').val();
+            if (!prompt.trim()) return;
+
+            addChatMessage(namePerson, imgPerson, "right", marked.parse(`Generate: ${prompt}`), 'image');
+            imageHistory.push({ type: 'prompt', content: prompt, timestamp: new Date() });
+
+            $('#imagePromptInput').val('');
+
+            // Show loading message
+            const loadingId = Date.now();
+            addChatMessage(nameBOT, imgBOT, "left", "🎨 Generating your image...", 'image');
+
+            $.ajax({
+              url: '/api/GenerateImage',
+              type: 'POST',
+              data: JSON.stringify({ prompt }),
+              contentType: 'application/json',
+              success: function (response) {
+                  debugger;
+                // Remove loading message
+                $('#imageContent .msg:last').remove();
+
+                     const imageSrc = response.imageBase64 || response.imageUrl || response.image;
+
+          if (!imageSrc) {
+            addChatMessage(nameBOT, imgBOT, "left", "❌ No image returned.", 'image');
+            return;
+          }
+
+          const imageHtml = `
+            <div style="display: inline-block; position: relative; max-width: 150px;">
+              <img
+                src="${imageSrc}"
+                alt="Generated Image"
+                style="max-width: 150px; max-height: 150px; object-fit: contain; border-radius: 8px; cursor: pointer;"
+                onclick="openImageModal('${imageSrc}')"
+              >
+              <a
+                style="position: absolute; bottom: 4px; right: 4px; padding: 2px 6px; font-size: 12px; cursor: pointer; background: rgba(0,0,0,0.7); color: white; border: none; border-radius: 3px; text-decoration: none;"
+                 onclick="event.stopPropagation(); downloadImage('${imageSrc}', 'generated_image.png')"
+              >Download</a>
+            </div>
+          `;
+
+          addChatMessage(nameBOT, imgBOT, "left", imageHtml, 'image');
+          imageHistory.push({ type: 'result', content: imageSrc, timestamp: new Date() });
+        },
+              error: function () {
+                // Remove loading message
+                $('#imageContent .msg:last').remove();
+                addChatMessage(nameBOT, imgBOT, "left", "❌ Failed to generate image. Please try again.", 'image');
+              }
+            });
+          });
+
+          // Enter key handlers
+          $('#messageInput').keypress(function (e) {
+            if (e.which === 13) {
+              $('#sendButton').click();
+            }
+          });
+
+          $('#imagePromptInput').keypress(function (e) {
+            if (e.which === 13) {
+              $('#generateImageButton').click();
+            }
+          });
+
+          // Theme toggle
+          const themeToggle = document.getElementById('themeToggle');
+          const currentTheme = localStorage.getItem('theme') || 'light';
+          if (currentTheme === 'dark') {
+            document.body.classList.add('dark');
+            themeToggle.checked = true;
+          }
+          themeToggle.addEventListener('change', function () {
+            if (this.checked) {
+              document.body.classList.add('dark');
+              localStorage.setItem('theme', 'dark');
+            } else {
+              document.body.classList.remove('dark');
+              localStorage.setItem('theme', 'light');
+            }
+          });
+
+          // Tab switching with separate data
+          const tabs = document.querySelectorAll('.tab-btn');
+          const chatInput = document.querySelector('.chat-input');
+          const imageInput = document.querySelector('.image-input');
+
+          tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+              tabs.forEach(t => t.classList.remove('active'));
+              tab.classList.add('active');
+
+              const selected = tab.dataset.tab;
+              switchTab(selected);
+
+              if (selected === "chat") {
+                chatInput.classList.add("active");
+                imageInput.classList.remove("active");
+              } else {
+                imageInput.classList.add("active");
+                chatInput.classList.remove("active");
+              }
+            });
+          });
+        });
+
+        function downloadImage(url, filename) {
+          fetch(url, { mode: 'cors' })
+            .then(res => res.blob())
+            .then(blob => {
+              const blobUrl = URL.createObjectURL(blob);
+              const link = document.createElement('a');
+              link.href = blobUrl;
+              link.download = filename;
+              document.body.appendChild(link);
+              link.click();
+              document.body.removeChild(link);
+              URL.revokeObjectURL(blobUrl);
+            })
+            .catch(() => alert('Failed to download file.'));
+        }
+
+
+        function openImageModal(src) {
+          const modal = document.getElementById('imageModal');
+          const modalImg = document.getElementById('modalImage');
+
+          modalImg.src = src;
+          modal.style.display = 'flex';
+
+          modal.onclick = () => {
+            modal.style.display = 'none';
+            modalImg.src = ''; // clean up
+          };
+        }
+
+    </script>
+</body>
+</html>
