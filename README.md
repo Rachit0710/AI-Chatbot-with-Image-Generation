@@ -71,6 +71,10 @@ Screenshots are stored under `docs/images/`.
 
 ![Image generation](docs/images/image-gen.png)
 
+### Image preview (modal)
+
+![Image preview modal](docs/images/image-preview-modal.png)
+
 ## Notes / Troubleshooting
 
 - **401/403 from chat endpoint**: verify `ApiKeys:gptoss` and `ApiKeys:Chatendpoint`
