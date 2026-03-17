@@ -1,22 +1,78 @@
-# AI Chatbot in ASP.NET Core with ChatGPT
+# ASP.NET Core AI Chatbot (Swagger API + Web UI)
 
-1. Clone or Download the project to your desired location.
+This is a simple **ASP.NET Core MVC** chatbot demo that includes:
 
-2. Open and Build the project with .NET 7 or above.
+- **Swagger** to test the chat/image endpoints
+- A **web chat UI** at `/Home/Index`
+- Configuration via `appsettings.json` (`ApiKeys` section)
 
-3. When you Run the project, you can see that application opens directly the Swagger UI page to view the Chat API as shown below. You can test the Chat API right from this view itself.
+## Project structure
 
-Here is the sample URL: 
-http://localhost:5064/swagger/index.html (Note: port number might be different in your case if you change it before running)
+- **Solution**: `ASPNETCoreChatGPT.sln`
+- **Web app**: `ASPNETCoreChatGPT/`
+  - Controllers: `ASPNETCoreChatGPT/Controllers/`
+  - UI: `ASPNETCoreChatGPT/Views/Home/Index.cshtml`
+  - Static assets: `ASPNETCoreChatGPT/wwwroot/`
 
-<img width="942" alt="image" src="https://user-images.githubusercontent.com/5236490/229293491-acb1889a-cf56-4384-a767-e7adc3e99574.png">
+## Prerequisites
 
-Finally access the Chat interface from the below URL:
+- **.NET SDK**: .NET 7+ (recommended .NET 8)
 
-http://localhost:5064/Home/Index
+## Configure API keys (required)
 
-<img width="715" alt="image" src="https://user-images.githubusercontent.com/5236490/229293996-5cadeea3-702b-4cd4-bdb8-6c15c294acb7.png">
+Update `ASPNETCoreChatGPT/appsettings.json`:
 
-BINGO! Now you have ran the ASP.NET Core Chatbot application successfully. Please feel free to clone and modify the code as you need.
+- **ApiKeys:Chatendpoint**: chat/completions endpoint used by `ChatGPTController.AskChatGPT`
+- **ApiKeys:gptoss**: bearer token for that endpoint
+- **ApiKeys:Imagendpoint2**: image generation endpoint used by `ChatGPTController.GenerateImage`
+- **ApiKeys:stabilityAI**: bearer token for that image endpoint
 
-For more technical stuff please visit the https://www.dotnet4techies.com
+> Tip: Don’t commit real secrets. For local development, you can keep secrets in `appsettings.Development.json` (not currently populated in this repo) or use User Secrets.
+
+## Run locally
+
+### Option A: Visual Studio
+
+1. Open `ASPNETCoreChatGPT.sln`
+2. Set the startup project to `ASPNETCoreChatGPT`
+3. Run (F5)
+
+### Option B: CLI
+
+From the repo root:
+
+```bash
+dotnet restore
+dotnet run --project ASPNETCoreChatGPT/ASPNETCoreChatGPT.csproj
+```
+
+## URLs
+
+By default, the project runs on:
+
+- **Swagger**: `http://localhost:5064/swagger/index.html`
+- **Web UI**: `http://localhost:5064/Home/Index`
+
+The default port is set in `ASPNETCoreChatGPT/Properties/launchSettings.json` (`applicationUrl`).
+
+## Screenshots (UI demo)
+
+Screenshots are stored under `docs/images/`.
+
+### Chat UI (light mode)
+
+![Chat UI (light mode)](docs/images/chat-ui-light.png)
+
+### Chat UI (dark mode)
+
+![Chat UI (dark mode)](docs/images/chat-ui-dark.png)
+
+### Image generation
+
+![Image generation](docs/images/image-gen.png)
+
+## Notes / Troubleshooting
+
+- **401/403 from chat endpoint**: verify `ApiKeys:gptoss` and `ApiKeys:Chatendpoint`
+- **Image generation errors**: verify `ApiKeys:stabilityAI` and `ApiKeys:Imagendpoint2`
+- **Port already in use**: change `applicationUrl` in `ASPNETCoreChatGPT/Properties/launchSettings.json`
